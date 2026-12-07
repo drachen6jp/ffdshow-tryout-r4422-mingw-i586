@@ -13,19 +13,27 @@ matched pair.
 
 * 日本語の説明は後半にあります。
 
-## Verified environment (2026-11-25)
+## Verified environment (2026-12-07)
 
 - PC-9821V166, Pentium MMX 166 MHz, Windows 2000 SP4 (NEC98 edition)
-- GeForce 8500 GT PCI (Kuroutoshikou GF8500GT-P256H), ForceWare **163.75**
+- GeForce 8500 GT PCI (Kuroutoshikou GF8500GT-P256H), ForceWare **197.45** (the Windows 2000 package distributed by BlackWingCat)
 - mplayerc (classic Media Player Classic) + this ffdshow build:
-  **720p H.264 with DXVA plays correctly** (VMR9 and Overlay renderers)
+  **720p and 1080p H.264 with DXVA play correctly** (Overlay renderer;
+  720p also on VMR9)
 
 Notes from testing:
 
-- 1080p H.264 DXVA does **not** work in this environment (decoder creation
-  fails during DXVA negotiation). Software decoding works.
-- ForceWare 169.21 and 175.16 fail DXVA negotiation even at 720p in this
-  environment. 163.75 is the confirmed driver.
+- 1080p H.264 DXVA did not work in the v1.0 build. It is fixed in
+  v1.1: on the Overlay/VMR7 connection path, data was written past
+  the end of the DXVA compressed-buffer info array (capacity 18);
+  the capacity is now 30, the value MPC-HC's DXVA decoder uses
+  (why MPC-HC uses 30 could not be determined).
+- ForceWare 197.45 is the confirmed driver. Earlier tests found
+  169.21 and 175.16 fail DXVA negotiation even at 720p in this
+  environment.
+- 1080p H.264 DXVA (Overlay) also worked in the same machine with
+  a Quadro FX 1700 attached through a PCIe-to-PCI bridge adapter
+  (PLX PEX8112).
 - Playback smoothness can also depend on disk transfer speed. In one
   test environment a PIO-mode HDD could not feed 720p fast enough
   (reading from USB 1.1 storage worked better); in another environment
@@ -94,10 +102,18 @@ Use a player that itself runs on your CPU (the classic `mplayerc.exe`
 works on Pentium-class machines; MPC-HC 1.3.x contains CMOV
 instructions and does not).
 
+The classic mplayerc cannot play MP4 or similar formats (it has
+no built-in splitter for them), so on Windows 2000 such files
+need another player. MPC-HC 1.3.1249 and 1.3.1269 — both used
+in the tests for this build — have built-in splitters and are
+recommended for those files, in an environment where their
+CMOV instructions can run (the test machine used the author's
+#UD emulation driver).
+
 ## Changes from upstream r4422 (GPL §2(a) notice)
 
 This is a modified version of ffdshow-tryout r4422. The modifications,
-made in November 2026, are:
+made in November and December 2026, are:
 
 - New MinGW build system (`src/Makefile.mingw`) replacing the MSVC projects
 - Compatibility shims (`mingw_shims/`): ATL subset, `__uuidof`, interlocked
@@ -110,6 +126,16 @@ made in November 2026, are:
 - The single SEH (`__try/__except`) use in `TDXVADecoderH264.cpp` replaced
   with a plain copy (MinGW GCC cannot compile MSVC SEH)
 - Boost 1.49 `tss_pe.cpp` adjusted for MinGW
+- DXVA: `COMP_BUFFER_COUNT` in `TDXVADecoder.h` raised from 18 to
+  30 (the value MPC-HC's DXVA decoder uses); the Overlay/VMR7
+  connection wrote past the 18-entry
+  compressed-buffer info array and crashed (v1.1)
+- `emms` is no longer executed unconditionally on generic code
+  paths: `emms_c()` in libavutil and the `_mm_empty()` call sites
+  in ffdshow test the MMX CPU flag first, so the binaries do not
+  raise #UD on CPUs without MMX (statically verified by a
+  disassembly census; a test on a real non-MMX machine is still
+  pending) (v1.1)
 
 Full build documentation (in Japanese) is in `ffdshow_mingw_build.md` in
 this repository, including the GCC patch (`gcc-14-mno-cmov.patch`) needed
@@ -163,19 +189,25 @@ CMOV 等の Pentium Pro 以降の命令は含まれません。
 XP 世代の API を輸入し、公式 `ffmpeg.dll` には CMOV が数千件含まれ
 ます)。本ビルドはこの2ファイルを対で置き換えるものです。
 
-## 実機確認環境 (2026-11-25)
+## 実機確認環境 (2026-12-07)
 
 - PC-9821V166、Pentium MMX 166MHz、Windows 2000 SP4 (NEC98 版)
-- GeForce 8500 GT PCI (玄人志向 GF8500GT-P256H)、ForceWare **163.75**
-- 古典 mplayerc.exe + 本ビルドで **720p H.264 が DXVA で再生可能**
-  (VMR9 / Overlay 両対応)
+- GeForce 8500 GT PCI (玄人志向 GF8500GT-P256H)、ForceWare **197.45** (黒翼猫 (BlackWingCat) 氏が配布する Windows 2000 用パッケージ)
+- 古典 mplayerc.exe + 本ビルドで **720p / 1080p H.264 が DXVA で
+  再生可能** (Overlay。720p は VMR9 でも確認)
 
 実測で分かった注意点:
 
-- 1080p の H.264 DXVA はこの環境では動作しません (DXVA 交渉の
-  デコーダ生成段で失敗します)。ソフトデコードは可能です
-- ForceWare 169.21 と 175.16 はこの環境では 720p でも DXVA 交渉に
-  失敗します。動作確認済みは 163.75 です
+- 1080p の H.264 DXVA は v1.0 では動作しませんでした。v1.1 で
+  修正済みです (Overlay / VMR7 の接続経路で、DXVA の圧縮バッファ
+  情報配列 (容量 18) の末尾を越えた書き込みが起きていました。
+  容量は MPC-HC の DXVA デコーダが使っている値に倣って 30 に
+  しました。MPC-HC がなぜ 30 なのかは調査しましたが不明です)
+- ForceWare 197.45 が動作確認済みドライバです。169.21 と 175.16 は
+  以前の実測で 720p でも DXVA 交渉に失敗しています
+- PCIe → PCI ブリッジ (PLX PEX8112) 経由で Quadro FX 1700 を
+  接続した構成でも、1080p H.264 の DXVA 再生 (Overlay) が
+  動作しました
 - 再生の滑らかさはディスク転送速度に依存することもあります。
   ある環境では PIO モードの HDD で 720p の供給が追いつきません
   でしたが (USB 1.1 ストレージからの読み込みで改善)、別の環境
@@ -241,13 +273,21 @@ ffdshow の設定で有効にしてください。
 mplayerc.exe は Pentium 級で動作します。MPC-HC 1.3.x は CMOV を
 含むため Pentium では動作しません)
 
+古典 mplayerc は MP4 等の形式に対応していないため (スプリッタを
+内蔵していません)、Windows 2000 ではそのままでは再生できません。
+本ビルドのテストでも使用した MPC-HC 1.3.1249 / 1.3.1269 は
+スプリッタを内蔵しており、そうしたファイルにはこちらを推奨します
+(ただし MPC-HC 自体は CMOV を含むため、Pentium 級 CPU では
+エミュレーション環境が必要です。テスト機では作者の #UD
+エミュレーションドライバを使用しました)。
+
 ## 上流 r4422 からの変更点 (GPL §2(a) の明示)
 
-本リポジトリは ffdshow-tryout r4422 の改変版です (2026年11月)。
+本リポジトリは ffdshow-tryout r4422 の改変版です (2026年11月〜12月)。
 変更内容は上記英語セクションおよび同梱のビルド手順書
 `ffdshow_mingw_build.md` に記載しています。要点は MinGW ビルド系の
 新設、互換シム群、Windows 2000 互換層、i586 化 (CMOV 無効化と
-SIMD の翻訳単位分離)、SEH の置換、Boost の MinGW 調整です。
+SIMD の翻訳単位分離)、SEH の置換、Boost の MinGW 調整、DXVA の圧縮バッファ容量の修正 (18 → 30)、非 MMX CPU 向けの emms ガードです。
 
 ## お願い
 
