@@ -20,6 +20,7 @@
 #include <malloc.h>
 #include "ffdshow_converters.h"
 #include "simd_common.h" // __align16(t,v)
+#include "Tconfig.h"
 
 #if defined(_MSC_VER) || defined(__INTEL_COMPILER)
 #pragma warning (push)
@@ -97,7 +98,7 @@ void TffdshowConverters::convert(const uint8_t* srcY,
     }
 
 #ifndef WIN64
-    _mm_empty();
+    if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
 #endif
 }
 

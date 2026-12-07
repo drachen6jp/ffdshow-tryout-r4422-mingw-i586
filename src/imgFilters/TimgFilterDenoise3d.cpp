@@ -505,7 +505,7 @@ void TimgFilterDenoise3dHQ::deNoise(const unsigned char *Frame,  // mpi->planes[
                 FrameDest[dLineOffs+X]=*t++;
             }
         } //Y loop ends
-        _mm_empty();
+        if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
     } else
         for (int Y=1; Y<H; Y++) {
             unsigned short* LinePrev=&FrameAnt[Y**FrameAntStride];

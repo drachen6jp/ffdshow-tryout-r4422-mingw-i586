@@ -280,7 +280,7 @@ HRESULT TimgFilterNoiseMplayer::process(TfilterQueue::iterator it,TffPict &pict,
                 y.init(cfg->strength/(cfg->averaged?1:3),cfg);
             }
             y.process(srcY,dstY,stride2[0],stride1[0],dx1[0],dy1[0]);
-            _mm_empty();
+            if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
         }
         if (cfg->strengthChroma) {
             const unsigned char *srcU,*srcV;
@@ -296,7 +296,7 @@ HRESULT TimgFilterNoiseMplayer::process(TfilterQueue::iterator it,TffPict &pict,
             }
             uv.process(srcU,dstU,stride2[1],stride1[1],dx1[1],dy1[1]);
             uv.process(srcV,dstV,stride2[2],stride1[2],dx1[2],dy1[2]);
-            _mm_empty();
+            if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
         }
     }
     return parent->processSample(++it,pict);
@@ -356,7 +356,7 @@ TimgFilterNoise::TimgFilterNoise(IffdshowBase *Ideci,Tfilters *Iparent):TimgFilt
         processChromaFc=&TimgFilterNoise::processChroma<Tmmx>;
     }
     Tnoise<Tmmx>::init();
-    _mm_empty();
+    if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
 }
 void TimgFilterNoise::done(void)
 {
@@ -384,7 +384,7 @@ void TimgFilterNoise::onSizeChange(void)
         Tnoise<Tsse2>::reset();
     }
     Tnoise<Tmmx>::reset();
-    _mm_empty();
+    if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
 }
 
 template<class _mm,bool chroma,bool avih,bool uniform> void TimgFilterNoise::addNoise(const unsigned char *src,stride_t srcStride,unsigned char *dst,stride_t dstStride,unsigned int dx,unsigned int dy,short *noiseMask,stride_t noiseMaskStride,int noiseStrength)
@@ -583,7 +583,7 @@ HRESULT TimgFilterNoise::process(TfilterQueue::iterator it,TffPict &pict,const T
             (this->*processChromaFc)(cfg,srcU,srcV,dstU,dstV);
         }
     }
-    _mm_empty();
+    if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
     return parent->processSample(++it,pict);
 }
 #pragma warning(pop)

@@ -23,6 +23,7 @@
 #include "IffdshowDecVideo.h"
 #include "TvisSettings.h"
 #include "TimgFilters.h"
+#include "Tconfig.h"
 
 #pragma warning(disable:4799)
 
@@ -306,7 +307,7 @@ HRESULT TimgFilterShowMV::process(TfilterQueue::iterator it,TffPict &pict,const 
                         }
                     }
                 }
-                _mm_empty();
+                if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
             }
         }
         if (cfg->graph) {

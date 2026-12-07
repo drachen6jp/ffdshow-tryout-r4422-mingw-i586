@@ -1777,7 +1777,7 @@ void nic_postprocess(unsigned char * dst[],    stride_t dst_stride[4],
     } /* stripe loop */
   } /* U,V loop */
 
- _mm_empty();
+ if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
 }
 
 /* this is the deringing filter */
@@ -2378,7 +2378,7 @@ template<class Tsimd> struct Tnic_dering
                         movq    (esi+1, mm5);           // and store 8 pixels
                 }
         }
-        _mm_empty();
+        if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
   }
 };
 

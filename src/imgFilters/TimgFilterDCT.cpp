@@ -336,7 +336,7 @@ HRESULT TimgFilterDCT::process(TfilterQueue::iterator it,TffPict &pict,const Tfi
                 *(__m64*)(dstLn+7*stride2_0)=_mm_packs_pu16(*(__m64*)(pWorkArea+7*8),*(__m64*)(pWorkArea+7*8+4));
             }
         }
-        _mm_empty();
+        if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
         if (dy1[0]&7) {
             TffPict::copy(dstY,stride2[0],srcY,stride1[0],dx1[0],dy1[0]&7);
         }

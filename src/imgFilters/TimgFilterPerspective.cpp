@@ -20,6 +20,7 @@
 #include "stdafx.h"
 #include "TimgFilterPerspective.h"
 #include "IffdshowDecVideo.h"
+#include "Tconfig.h"
 
 TimgFilterPerspective::TimgFilterPerspective(IffdshowBase *Ideci,Tfilters *Iparent):TimgFilter(Ideci,Iparent)
 {
@@ -208,7 +209,7 @@ HRESULT TimgFilterPerspective::process(TfilterQueue::iterator it,TffPict &pict,c
             resampleCubic(dstY,stride2[0],srcY,stride1[0],dx1[0],dy1[0],pict.cspInfo.shiftX[0],pict.cspInfo.shiftY[0],0  );
             resampleCubic(dstU,stride2[1],srcU,stride1[1],dx1[1],dy1[1],pict.cspInfo.shiftX[1],pict.cspInfo.shiftY[1],128);
             resampleCubic(dstV,stride2[2],srcV,stride1[2],dx1[2],dy1[2],pict.cspInfo.shiftX[2],pict.cspInfo.shiftY[2],128);
-            _mm_empty();
+            if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
             break;
     }
     return parent->processSample(++it,pict);

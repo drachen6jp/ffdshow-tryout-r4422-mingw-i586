@@ -165,7 +165,7 @@ void TimgFilterWarpsharp::warpsharp(const unsigned char *src,unsigned char *dst,
             dst[x]=warpcubic.interpolate(src+x+stride1[0]*(dispy-1)+(dispx-1)+1,stride1[0],qx,qy);
         }
     }
-    _mm_empty();
+    if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
     memcpy(dst,src,dx1[0]);
     src+=stride1[0];
     dst+=stride2[0];
@@ -261,7 +261,7 @@ HRESULT TimgFilterAwarpsharp::process(TfilterQueue::iterator it,TffPict &pict,co
         aws.dst.uplane.pitch=stride2[1];
         aws.dst.vplane.pitch=stride2[2];
         aws_run(&aws);
-        _mm_empty();
+        if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
     }
 #endif
     return parent->processSample(++it,pict);

@@ -22,6 +22,7 @@
 #include "nmTextSubtitles.h"
 #include "ffdshow_constants.h"
 #include "IffdshowBase.h"
+#include "Tconfig.h"
 
 TSubtitleMixedProps::TSubtitleMixedProps(const TSubtitleProps &props, const TprintPrefs &prefs):
     TSubtitleProps(props),
@@ -548,7 +549,7 @@ double TSubtitleMixedProps::get_fader(REFERENCE_TIME rtStart) const
 double TSubtitleMixedProps::get_scrollFader(int pos) const
 {
 #ifdef __GNUC__
-    __asm__ volatile ("emms");
+    if (Tconfig::cpu_flags&FF_CPU_MMX) __asm__ volatile ("emms");
 #else
     _mm_empty();
 #endif

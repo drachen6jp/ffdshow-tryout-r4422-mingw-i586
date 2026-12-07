@@ -206,7 +206,7 @@ HRESULT TimgFilterFramerateDoubler::process(TfilterQueue::iterator it,TffPict &p
             } else {
                 interpolateMotion(stride1[i],stride2[i],old->stride[i],pict.cspInfo.Bpp*(dx1[i]),src[i],dst[i],old->data[i],dy1[i],cfg->frameRateDoublerSE,cfg->frameRateDoublerThreshold);
             }
-        _mm_empty();
+        if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
         TfilterQueue::iterator it1=it;
         REFERENCE_TIME dur=(pict.rtStop-pict.rtStart)/2;
         p1.rtStop=pict.rtStart+dur;

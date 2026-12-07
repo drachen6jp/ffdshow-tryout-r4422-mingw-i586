@@ -506,7 +506,7 @@ void SimpleResize::GetFrame_YV12(const PVideoFrame *src, PVideoFrame *dst, int P
 //                        pop             ecx
         dstp += dst_pitch;
     }
- _mm_empty();
+ if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
 }
 
 
@@ -771,7 +771,7 @@ void SimpleResize::GetFrame_YUY2(const PVideoFrame *src, PVideoFrame *dst, int P
 
         dstp += dst_pitch;
         }
- _mm_empty();
+ if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
 }
 
 

@@ -913,7 +913,7 @@ void TrenderedVobsubWord::print(int startx, int starty /* not used */, unsigned 
             dstLn[2][x]=c;//(unsigned char)limit(c,0,255);
         }
     }
-    _mm_empty();
+    if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
 }
 
 //==================================== Tfont ====================================

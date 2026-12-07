@@ -98,7 +98,7 @@ HRESULT TimgFilterAsharp::process(TfilterQueue::iterator it,TffPict &pict,const 
         }
 
         asharp_run(dst,(int)stride2[0],dy1[0],dx1[0],asharpCfgT,asharpCfgD,asharpCfgB,asharpCfgB2,oldAsharpHQBF,aline);
-        _mm_empty();
+        if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
 
         if (oldAsharpHQBF)
             for (unsigned int y=0; y<dy1[0]; y++) {
@@ -334,7 +334,7 @@ template<class _mm> void TimgFilterXsharp::xsharpen(unsigned int dx1,unsigned in
     if (dx1&7) {
         TffPict::copy(dstY+dx8,stride2,srcY+dx8,stride1,dx1&7,dy1);
     }
-    _mm_empty();
+    if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
 }
 
 bool TimgFilterXsharp::is(const TffPictBase &pict,const TfilterSettingsVideo *cfg0)
@@ -544,7 +544,7 @@ HRESULT TimgFilterMsharp::process(TfilterQueue::iterator it,TffPict &pict,const 
             memcpy(dst,src,dx1[0]);
             memcpy(dst+(dy1[0]-1)*stride2[0],src+(dy1[0]-1)*stride1[0],dx1[0]);
         }
-        _mm_empty();
+        if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
     }
     return parent->processSample(++it,pict);
 }

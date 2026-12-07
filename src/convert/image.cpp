@@ -1639,7 +1639,7 @@ static void safe_packed_conv(uint8_t * x_ptr, stride_t x_stride,
              y_ptr, u_ptr, v_ptr, y_stride, uv_stride,
              width_opt, height&~1, rgb_add, vram_indirect);
     if (width_c) {
-        _mm_empty();
+        if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
         func_c(x_ptr + size*width_opt, x_stride,
                y_ptr + width_opt, u_ptr + width_opt/2, v_ptr + width_opt/2,
                y_stride, uv_stride, width_c, height&~1, rgb_add, vram_indirect);
@@ -1784,7 +1784,7 @@ int image_input(IMAGE * image,
         default :
             return -1;
     }
-    _mm_empty();
+    if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
     return 0;
 }
 
@@ -1922,7 +1922,7 @@ int image_output(IMAGE * image,
             return -1;
 
     }
-    _mm_empty();
+    if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
     return 0;
 }
 

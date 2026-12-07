@@ -23,6 +23,7 @@
 
 #include "stdafx.h"
 #include "2xsai.h"
+#include "Tconfig.h"
 
 void T2xSaI::super(const uint8_t *src, stride_t src_pitch,
                    uint8_t *dst, stride_t dst_pitch,
@@ -2638,7 +2639,7 @@ void Thq2x::hq2x_32( const unsigned char * src, unsigned char * dst, int dx, int
             pOut+=8;
         }
     }
-    _mm_empty();
+    if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
 }
 
 #undef PIXEL00_0

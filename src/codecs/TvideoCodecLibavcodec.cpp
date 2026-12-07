@@ -40,6 +40,7 @@
 #include "dsutil.h"
 #include "cc_decoder.h"
 #include "TffdshowVideoInputPin.h"
+#include "Tconfig.h"
 
 TvideoCodecLibavcodec::TvideoCodecLibavcodec(IffdshowBase *Ideci,IdecVideoSink *IsinkD):
     Tcodec(Ideci),TcodecDec(Ideci,IsinkD),
@@ -1214,7 +1215,7 @@ bool TvideoCodecLibavcodec::getExtradata(const void* *ptr,size_t *len)
 
 LRESULT TvideoCodecLibavcodec::beginCompress(int cfgcomode,uint64_t csp,const Trect &r)
 {
-    _mm_empty();
+    if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
 
     avcodec=libavcodec->avcodec_find_encoder((CodecID)coCfg->codecId);
     if (!avcodec) {

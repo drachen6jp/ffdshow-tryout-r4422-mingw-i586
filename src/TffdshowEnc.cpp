@@ -673,7 +673,7 @@ STDMETHODIMP_(LRESULT) TffdshowEnc::compress(const BITMAPINFOHEADER *inhdr,const
         showTrayIcon();
     }
 
-    _mm_empty();
+    if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
     inColorspace=getBMPcolorspace(inhdr,coSettings->incsps);
     if (inColorspace==FF_CSP_NULL) {
         return ICERR_BADFORMAT;
@@ -765,7 +765,7 @@ STDMETHODIMP TffdshowEnc::TffProcVideoEnc::deliverProcessedSample(TffPict &pict)
 
 STDMETHODIMP TffdshowEnc::deliverEncodedSample(const TmediaSample &sample,TencFrameParams &params)
 {
-    _mm_empty();
+    if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
 
     params.outlength=coSettings->storeAVI?params.length:0;
 

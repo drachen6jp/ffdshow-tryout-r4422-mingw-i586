@@ -724,7 +724,7 @@ void TrenderedTextSubtitleWord::ffCreateWidenedRegion()
         aligned_free(matrix);
     }
 
-    _mm_empty();
+    if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
 }
 
 void TrenderedTextSubtitleWord::postRasterisation()
@@ -858,7 +858,7 @@ void TrenderedTextSubtitleWord::prepareForColorSpace() const
         Y2RGB(shadow, xy);
         Y2RGB(msk, xy);
     }
-    _mm_empty();
+    if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
 }
 
 void TrenderedTextSubtitleWord::createShadow() const
@@ -881,7 +881,7 @@ void TrenderedTextSubtitleWord::createShadow() const
     unsigned int shadowSize = m_shadowSize;
     unsigned int shadowAlpha = 255;
     if (m_shadowMode == TfontSettings::GlowingShadow) { //Gradient glowing shadow (most complex)
-        _mm_empty();
+        if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
         if (_dx<shadowSize) {
             shadowSize=_dx;
         }
@@ -1786,5 +1786,5 @@ template<class _mm> void TrenderedTextSubtitleWord::paint(int startx, int starty
             paintC_RGB(0, sdx[0], starty, sdy[1], startx, bodyA, outlineA, shadowA, cBmp[1], cOutline[1], cShadow[1], cMsk[1], dstLn[0], stride[0]);
         }
     }
-    _mm_empty();
+    if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
 }
