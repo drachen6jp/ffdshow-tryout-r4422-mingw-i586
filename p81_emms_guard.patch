@@ -1,0 +1,22 @@
+diff --git a/src/ffmpeg/libavutil/internal.h b/src/ffmpeg/libavutil/internal.h
+index ae678d5..3f4e00f 100644
+--- a/src/ffmpeg/libavutil/internal.h
++++ b/src/ffmpeg/libavutil/internal.h
+@@ -232,6 +232,7 @@ struct AVDictionary {
+ #endif
+ 
+ #if HAVE_MMX
++#include "cpu.h"
+ /**
+  * Empty mmx state.
+  * this must be called between any dsp function and float/double code.
+@@ -239,7 +240,8 @@ struct AVDictionary {
+  */
+ static av_always_inline void emms_c(void)
+ {
+-    __asm__ volatile ("emms" ::: "memory");
++    if (av_get_cpu_flags() & AV_CPU_FLAG_MMX)
++        __asm__ volatile ("emms" ::: "memory");
+ }
+ #else /* HAVE_MMX */
+ #define emms_c()

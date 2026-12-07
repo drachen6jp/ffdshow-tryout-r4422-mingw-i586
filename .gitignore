@@ -7,3 +7,4 @@ bin/
 *.a
 *.res
 *.obj
+src/svn_version.h

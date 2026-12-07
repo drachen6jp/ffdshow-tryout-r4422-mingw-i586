@@ -1,0 +1,72 @@
+diff --git a/src/codecs/TvideoCodecLibavcodec.cpp b/src/codecs/TvideoCodecLibavcodec.cpp
+index 933eedb..35a3a9d 100644
+--- a/src/codecs/TvideoCodecLibavcodec.cpp
++++ b/src/codecs/TvideoCodecLibavcodec.cpp
+@@ -40,6 +40,7 @@
+ #include "dsutil.h"
+ #include "cc_decoder.h"
+ #include "TffdshowVideoInputPin.h"
++#include "Tconfig.h"
+ 
+ TvideoCodecLibavcodec::TvideoCodecLibavcodec(IffdshowBase *Ideci,IdecVideoSink *IsinkD):
+     Tcodec(Ideci),TcodecDec(Ideci,IsinkD),
+diff --git a/src/convert/ffdshow_converters.cpp b/src/convert/ffdshow_converters.cpp
+index f178922..34657ee 100644
+--- a/src/convert/ffdshow_converters.cpp
++++ b/src/convert/ffdshow_converters.cpp
+@@ -20,6 +20,7 @@
+ #include <malloc.h>
+ #include "ffdshow_converters.h"
+ #include "simd_common.h" // __align16(t,v)
++#include "Tconfig.h"
+ 
+ #if defined(_MSC_VER) || defined(__INTEL_COMPILER)
+ #pragma warning (push)
+diff --git a/src/imgFilters/2xsai.cpp b/src/imgFilters/2xsai.cpp
+index ce07192..7994f65 100644
+--- a/src/imgFilters/2xsai.cpp
++++ b/src/imgFilters/2xsai.cpp
+@@ -23,6 +23,7 @@
+ 
+ #include "stdafx.h"
+ #include "2xsai.h"
++#include "Tconfig.h"
+ 
+ void T2xSaI::super(const uint8_t *src, stride_t src_pitch,
+                    uint8_t *dst, stride_t dst_pitch,
+diff --git a/src/imgFilters/TimgFilterPerspective.cpp b/src/imgFilters/TimgFilterPerspective.cpp
+index 5c1508a..6d07495 100644
+--- a/src/imgFilters/TimgFilterPerspective.cpp
++++ b/src/imgFilters/TimgFilterPerspective.cpp
+@@ -20,6 +20,7 @@
+ #include "stdafx.h"
+ #include "TimgFilterPerspective.h"
+ #include "IffdshowDecVideo.h"
++#include "Tconfig.h"
+ 
+ TimgFilterPerspective::TimgFilterPerspective(IffdshowBase *Ideci,Tfilters *Iparent):TimgFilter(Ideci,Iparent)
+ {
+diff --git a/src/imgFilters/TimgFilterShowMV.cpp b/src/imgFilters/TimgFilterShowMV.cpp
+index 695d0eb..b459b13 100644
+--- a/src/imgFilters/TimgFilterShowMV.cpp
++++ b/src/imgFilters/TimgFilterShowMV.cpp
+@@ -23,6 +23,7 @@
+ #include "IffdshowDecVideo.h"
+ #include "TvisSettings.h"
+ #include "TimgFilters.h"
++#include "Tconfig.h"
+ 
+ #pragma warning(disable:4799)
+ 
+diff --git a/src/subtitles/TsubtitleMixedProps.cpp b/src/subtitles/TsubtitleMixedProps.cpp
+index cbe16f6..07c2054 100644
+--- a/src/subtitles/TsubtitleMixedProps.cpp
++++ b/src/subtitles/TsubtitleMixedProps.cpp
+@@ -22,6 +22,7 @@
+ #include "nmTextSubtitles.h"
+ #include "ffdshow_constants.h"
+ #include "IffdshowBase.h"
++#include "Tconfig.h"
+ 
+ TSubtitleMixedProps::TSubtitleMixedProps(const TSubtitleProps &props, const TprintPrefs &prefs):
+     TSubtitleProps(props),

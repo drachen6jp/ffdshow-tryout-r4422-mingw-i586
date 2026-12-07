@@ -1,0 +1,367 @@
+diff --git a/src/TffdshowEnc.cpp b/src/TffdshowEnc.cpp
+index 5891158..b2fe0ff 100644
+--- a/src/TffdshowEnc.cpp
++++ b/src/TffdshowEnc.cpp
+@@ -673,7 +673,7 @@ STDMETHODIMP_(LRESULT) TffdshowEnc::compress(const BITMAPINFOHEADER *inhdr,const
+         showTrayIcon();
+     }
+ 
+-    _mm_empty();
++    if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
+     inColorspace=getBMPcolorspace(inhdr,coSettings->incsps);
+     if (inColorspace==FF_CSP_NULL) {
+         return ICERR_BADFORMAT;
+@@ -765,7 +765,7 @@ STDMETHODIMP TffdshowEnc::TffProcVideoEnc::deliverProcessedSample(TffPict &pict)
+ 
+ STDMETHODIMP TffdshowEnc::deliverEncodedSample(const TmediaSample &sample,TencFrameParams &params)
+ {
+-    _mm_empty();
++    if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
+ 
+     params.outlength=coSettings->storeAVI?params.length:0;
+ 
+diff --git a/src/codecs/TvideoCodecLibavcodec.cpp b/src/codecs/TvideoCodecLibavcodec.cpp
+index 0074e11..933eedb 100644
+--- a/src/codecs/TvideoCodecLibavcodec.cpp
++++ b/src/codecs/TvideoCodecLibavcodec.cpp
+@@ -1214,7 +1214,7 @@ bool TvideoCodecLibavcodec::getExtradata(const void* *ptr,size_t *len)
+ 
+ LRESULT TvideoCodecLibavcodec::beginCompress(int cfgcomode,uint64_t csp,const Trect &r)
+ {
+-    _mm_empty();
++    if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
+ 
+     avcodec=libavcodec->avcodec_find_encoder((CodecID)coCfg->codecId);
+     if (!avcodec) {
+diff --git a/src/convert/ffdshow_converters.cpp b/src/convert/ffdshow_converters.cpp
+index 70fc6f9..f178922 100644
+--- a/src/convert/ffdshow_converters.cpp
++++ b/src/convert/ffdshow_converters.cpp
+@@ -97,7 +97,7 @@ void TffdshowConverters::convert(const uint8_t* srcY,
+     }
+ 
+ #ifndef WIN64
+-    _mm_empty();
++    if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
+ #endif
+ }
+ 
+diff --git a/src/convert/image.cpp b/src/convert/image.cpp
+index 6ec7b3b..613a5dd 100644
+--- a/src/convert/image.cpp
++++ b/src/convert/image.cpp
+@@ -1639,7 +1639,7 @@ static void safe_packed_conv(uint8_t * x_ptr, stride_t x_stride,
+              y_ptr, u_ptr, v_ptr, y_stride, uv_stride,
+              width_opt, height&~1, rgb_add, vram_indirect);
+     if (width_c) {
+-        _mm_empty();
++        if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
+         func_c(x_ptr + size*width_opt, x_stride,
+                y_ptr + width_opt, u_ptr + width_opt/2, v_ptr + width_opt/2,
+                y_stride, uv_stride, width_c, height&~1, rgb_add, vram_indirect);
+@@ -1784,7 +1784,7 @@ int image_input(IMAGE * image,
+         default :
+             return -1;
+     }
+-    _mm_empty();
++    if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
+     return 0;
+ }
+ 
+@@ -1922,7 +1922,7 @@ int image_output(IMAGE * image,
+             return -1;
+ 
+     }
+-    _mm_empty();
++    if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
+     return 0;
+ }
+ 
+diff --git a/src/imgFilters/2xsai.cpp b/src/imgFilters/2xsai.cpp
+index 7f51033..ce07192 100644
+--- a/src/imgFilters/2xsai.cpp
++++ b/src/imgFilters/2xsai.cpp
+@@ -2638,7 +2638,7 @@ void Thq2x::hq2x_32( const unsigned char * src, unsigned char * dst, int dx, int
+             pOut+=8;
+         }
+     }
+-    _mm_empty();
++    if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
+ }
+ 
+ #undef PIXEL00_0
+diff --git a/src/imgFilters/SimpleResize.cpp b/src/imgFilters/SimpleResize.cpp
+index e008066..6ed105e 100644
+--- a/src/imgFilters/SimpleResize.cpp
++++ b/src/imgFilters/SimpleResize.cpp
+@@ -506,7 +506,7 @@ void SimpleResize::GetFrame_YV12(const PVideoFrame *src, PVideoFrame *dst, int P
+ //                        pop             ecx
+         dstp += dst_pitch;
+     }
+- _mm_empty();
++ if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
+ }
+ 
+ 
+@@ -771,7 +771,7 @@ void SimpleResize::GetFrame_YUY2(const PVideoFrame *src, PVideoFrame *dst, int P
+ 
+         dstp += dst_pitch;
+         }
+- _mm_empty();
++ if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
+ }
+ 
+ 
+diff --git a/src/imgFilters/TimgFilterDCT.cpp b/src/imgFilters/TimgFilterDCT.cpp
+index 9636b31..388fb72 100644
+--- a/src/imgFilters/TimgFilterDCT.cpp
++++ b/src/imgFilters/TimgFilterDCT.cpp
+@@ -336,7 +336,7 @@ HRESULT TimgFilterDCT::process(TfilterQueue::iterator it,TffPict &pict,const Tfi
+                 *(__m64*)(dstLn+7*stride2_0)=_mm_packs_pu16(*(__m64*)(pWorkArea+7*8),*(__m64*)(pWorkArea+7*8+4));
+             }
+         }
+-        _mm_empty();
++        if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
+         if (dy1[0]&7) {
+             TffPict::copy(dstY,stride2[0],srcY,stride1[0],dx1[0],dy1[0]&7);
+         }
+diff --git a/src/imgFilters/TimgFilterDeinterlace.cpp b/src/imgFilters/TimgFilterDeinterlace.cpp
+index 2156b6d..a739a24 100644
+--- a/src/imgFilters/TimgFilterDeinterlace.cpp
++++ b/src/imgFilters/TimgFilterDeinterlace.cpp
+@@ -206,7 +206,7 @@ HRESULT TimgFilterFramerateDoubler::process(TfilterQueue::iterator it,TffPict &p
+             } else {
+                 interpolateMotion(stride1[i],stride2[i],old->stride[i],pict.cspInfo.Bpp*(dx1[i]),src[i],dst[i],old->data[i],dy1[i],cfg->frameRateDoublerSE,cfg->frameRateDoublerThreshold);
+             }
+-        _mm_empty();
++        if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
+         TfilterQueue::iterator it1=it;
+         REFERENCE_TIME dur=(pict.rtStop-pict.rtStart)/2;
+         p1.rtStop=pict.rtStart+dur;
+diff --git a/src/imgFilters/TimgFilterDenoise3d.cpp b/src/imgFilters/TimgFilterDenoise3d.cpp
+index 4d2a089..612bcd1 100644
+--- a/src/imgFilters/TimgFilterDenoise3d.cpp
++++ b/src/imgFilters/TimgFilterDenoise3d.cpp
+@@ -505,7 +505,7 @@ void TimgFilterDenoise3dHQ::deNoise(const unsigned char *Frame,  // mpi->planes[
+                 FrameDest[dLineOffs+X]=*t++;
+             }
+         } //Y loop ends
+-        _mm_empty();
++        if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
+     } else
+         for (int Y=1; Y<H; Y++) {
+             unsigned short* LinePrev=&FrameAnt[Y**FrameAntStride];
+diff --git a/src/imgFilters/TimgFilterNoise.cpp b/src/imgFilters/TimgFilterNoise.cpp
+index 6dcfc0d..d7b0086 100644
+--- a/src/imgFilters/TimgFilterNoise.cpp
++++ b/src/imgFilters/TimgFilterNoise.cpp
+@@ -280,7 +280,7 @@ HRESULT TimgFilterNoiseMplayer::process(TfilterQueue::iterator it,TffPict &pict,
+                 y.init(cfg->strength/(cfg->averaged?1:3),cfg);
+             }
+             y.process(srcY,dstY,stride2[0],stride1[0],dx1[0],dy1[0]);
+-            _mm_empty();
++            if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
+         }
+         if (cfg->strengthChroma) {
+             const unsigned char *srcU,*srcV;
+@@ -296,7 +296,7 @@ HRESULT TimgFilterNoiseMplayer::process(TfilterQueue::iterator it,TffPict &pict,
+             }
+             uv.process(srcU,dstU,stride2[1],stride1[1],dx1[1],dy1[1]);
+             uv.process(srcV,dstV,stride2[2],stride1[2],dx1[2],dy1[2]);
+-            _mm_empty();
++            if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
+         }
+     }
+     return parent->processSample(++it,pict);
+@@ -356,7 +356,7 @@ TimgFilterNoise::TimgFilterNoise(IffdshowBase *Ideci,Tfilters *Iparent):TimgFilt
+         processChromaFc=&TimgFilterNoise::processChroma<Tmmx>;
+     }
+     Tnoise<Tmmx>::init();
+-    _mm_empty();
++    if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
+ }
+ void TimgFilterNoise::done(void)
+ {
+@@ -384,7 +384,7 @@ void TimgFilterNoise::onSizeChange(void)
+         Tnoise<Tsse2>::reset();
+     }
+     Tnoise<Tmmx>::reset();
+-    _mm_empty();
++    if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
+ }
+ 
+ template<class _mm,bool chroma,bool avih,bool uniform> void TimgFilterNoise::addNoise(const unsigned char *src,stride_t srcStride,unsigned char *dst,stride_t dstStride,unsigned int dx,unsigned int dy,short *noiseMask,stride_t noiseMaskStride,int noiseStrength)
+@@ -583,7 +583,7 @@ HRESULT TimgFilterNoise::process(TfilterQueue::iterator it,TffPict &pict,const T
+             (this->*processChromaFc)(cfg,srcU,srcV,dstU,dstV);
+         }
+     }
+-    _mm_empty();
++    if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
+     return parent->processSample(++it,pict);
+ }
+ #pragma warning(pop)
+diff --git a/src/imgFilters/TimgFilterPerspective.cpp b/src/imgFilters/TimgFilterPerspective.cpp
+index eb17a5e..5c1508a 100644
+--- a/src/imgFilters/TimgFilterPerspective.cpp
++++ b/src/imgFilters/TimgFilterPerspective.cpp
+@@ -208,7 +208,7 @@ HRESULT TimgFilterPerspective::process(TfilterQueue::iterator it,TffPict &pict,c
+             resampleCubic(dstY,stride2[0],srcY,stride1[0],dx1[0],dy1[0],pict.cspInfo.shiftX[0],pict.cspInfo.shiftY[0],0  );
+             resampleCubic(dstU,stride2[1],srcU,stride1[1],dx1[1],dy1[1],pict.cspInfo.shiftX[1],pict.cspInfo.shiftY[1],128);
+             resampleCubic(dstV,stride2[2],srcV,stride1[2],dx1[2],dy1[2],pict.cspInfo.shiftX[2],pict.cspInfo.shiftY[2],128);
+-            _mm_empty();
++            if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
+             break;
+     }
+     return parent->processSample(++it,pict);
+diff --git a/src/imgFilters/TimgFilterSharpen.cpp b/src/imgFilters/TimgFilterSharpen.cpp
+index 026a239..9c5fed4 100644
+--- a/src/imgFilters/TimgFilterSharpen.cpp
++++ b/src/imgFilters/TimgFilterSharpen.cpp
+@@ -98,7 +98,7 @@ HRESULT TimgFilterAsharp::process(TfilterQueue::iterator it,TffPict &pict,const
+         }
+ 
+         asharp_run(dst,(int)stride2[0],dy1[0],dx1[0],asharpCfgT,asharpCfgD,asharpCfgB,asharpCfgB2,oldAsharpHQBF,aline);
+-        _mm_empty();
++        if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
+ 
+         if (oldAsharpHQBF)
+             for (unsigned int y=0; y<dy1[0]; y++) {
+@@ -334,7 +334,7 @@ template<class _mm> void TimgFilterXsharp::xsharpen(unsigned int dx1,unsigned in
+     if (dx1&7) {
+         TffPict::copy(dstY+dx8,stride2,srcY+dx8,stride1,dx1&7,dy1);
+     }
+-    _mm_empty();
++    if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
+ }
+ 
+ bool TimgFilterXsharp::is(const TffPictBase &pict,const TfilterSettingsVideo *cfg0)
+@@ -544,7 +544,7 @@ HRESULT TimgFilterMsharp::process(TfilterQueue::iterator it,TffPict &pict,const
+             memcpy(dst,src,dx1[0]);
+             memcpy(dst+(dy1[0]-1)*stride2[0],src+(dy1[0]-1)*stride1[0],dx1[0]);
+         }
+-        _mm_empty();
++        if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
+     }
+     return parent->processSample(++it,pict);
+ }
+diff --git a/src/imgFilters/TimgFilterShowMV.cpp b/src/imgFilters/TimgFilterShowMV.cpp
+index a43c871..695d0eb 100644
+--- a/src/imgFilters/TimgFilterShowMV.cpp
++++ b/src/imgFilters/TimgFilterShowMV.cpp
+@@ -306,7 +306,7 @@ HRESULT TimgFilterShowMV::process(TfilterQueue::iterator it,TffPict &pict,const
+                         }
+                     }
+                 }
+-                _mm_empty();
++                if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
+             }
+         }
+         if (cfg->graph) {
+diff --git a/src/imgFilters/TimgFilterWarpsharp.cpp b/src/imgFilters/TimgFilterWarpsharp.cpp
+index cff855e..aceca18 100644
+--- a/src/imgFilters/TimgFilterWarpsharp.cpp
++++ b/src/imgFilters/TimgFilterWarpsharp.cpp
+@@ -165,7 +165,7 @@ void TimgFilterWarpsharp::warpsharp(const unsigned char *src,unsigned char *dst,
+             dst[x]=warpcubic.interpolate(src+x+stride1[0]*(dispy-1)+(dispx-1)+1,stride1[0],qx,qy);
+         }
+     }
+-    _mm_empty();
++    if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
+     memcpy(dst,src,dx1[0]);
+     src+=stride1[0];
+     dst+=stride2[0];
+@@ -261,7 +261,7 @@ HRESULT TimgFilterAwarpsharp::process(TfilterQueue::iterator it,TffPict &pict,co
+         aws.dst.uplane.pitch=stride2[1];
+         aws.dst.vplane.pitch=stride2[2];
+         aws_run(&aws);
+-        _mm_empty();
++        if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
+     }
+ #endif
+     return parent->processSample(++it,pict);
+diff --git a/src/imgFilters/nic/nic_postProcess.cpp b/src/imgFilters/nic/nic_postProcess.cpp
+index 45c2714..a556c99 100644
+--- a/src/imgFilters/nic/nic_postProcess.cpp
++++ b/src/imgFilters/nic/nic_postProcess.cpp
+@@ -1777,7 +1777,7 @@ void nic_postprocess(unsigned char * dst[],    stride_t dst_stride[4],
+     } /* stripe loop */
+   } /* U,V loop */
+ 
+- _mm_empty();
++ if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
+ }
+ 
+ /* this is the deringing filter */
+@@ -2378,7 +2378,7 @@ template<class Tsimd> struct Tnic_dering
+                         movq    (esi+1, mm5);           // and store 8 pixels
+                 }
+         }
+-        _mm_empty();
++        if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
+   }
+ };
+ 
+diff --git a/src/subtitles/Tfont.cpp b/src/subtitles/Tfont.cpp
+index 64d343f..05e81d3 100644
+--- a/src/subtitles/Tfont.cpp
++++ b/src/subtitles/Tfont.cpp
+@@ -913,7 +913,7 @@ void TrenderedVobsubWord::print(int startx, int starty /* not used */, unsigned
+             dstLn[2][x]=c;//(unsigned char)limit(c,0,255);
+         }
+     }
+-    _mm_empty();
++    if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
+ }
+ 
+ //==================================== Tfont ====================================
+diff --git a/src/subtitles/TrenderedTextSubtitleWord.cpp b/src/subtitles/TrenderedTextSubtitleWord.cpp
+index d6247e6..7a98787 100644
+--- a/src/subtitles/TrenderedTextSubtitleWord.cpp
++++ b/src/subtitles/TrenderedTextSubtitleWord.cpp
+@@ -724,7 +724,7 @@ void TrenderedTextSubtitleWord::ffCreateWidenedRegion()
+         aligned_free(matrix);
+     }
+ 
+-    _mm_empty();
++    if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
+ }
+ 
+ void TrenderedTextSubtitleWord::postRasterisation()
+@@ -858,7 +858,7 @@ void TrenderedTextSubtitleWord::prepareForColorSpace() const
+         Y2RGB(shadow, xy);
+         Y2RGB(msk, xy);
+     }
+-    _mm_empty();
++    if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
+ }
+ 
+ void TrenderedTextSubtitleWord::createShadow() const
+@@ -881,7 +881,7 @@ void TrenderedTextSubtitleWord::createShadow() const
+     unsigned int shadowSize = m_shadowSize;
+     unsigned int shadowAlpha = 255;
+     if (m_shadowMode == TfontSettings::GlowingShadow) { //Gradient glowing shadow (most complex)
+-        _mm_empty();
++        if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
+         if (_dx<shadowSize) {
+             shadowSize=_dx;
+         }
+@@ -1786,5 +1786,5 @@ template<class _mm> void TrenderedTextSubtitleWord::paint(int startx, int starty
+             paintC_RGB(0, sdx[0], starty, sdy[1], startx, bodyA, outlineA, shadowA, cBmp[1], cOutline[1], cShadow[1], cMsk[1], dstLn[0], stride[0]);
+         }
+     }
+-    _mm_empty();
++    if (Tconfig::cpu_flags&FF_CPU_MMX) _mm_empty();
+ }
+diff --git a/src/subtitles/TsubtitleMixedProps.cpp b/src/subtitles/TsubtitleMixedProps.cpp
+index e14a3e4..cbe16f6 100644
+--- a/src/subtitles/TsubtitleMixedProps.cpp
++++ b/src/subtitles/TsubtitleMixedProps.cpp
+@@ -548,7 +548,7 @@ double TSubtitleMixedProps::get_fader(REFERENCE_TIME rtStart) const
+ double TSubtitleMixedProps::get_scrollFader(int pos) const
+ {
+ #ifdef __GNUC__
+-    __asm__ volatile ("emms");
++    if (Tconfig::cpu_flags&FF_CPU_MMX) __asm__ volatile ("emms");
+ #else
+     _mm_empty();
+ #endif
